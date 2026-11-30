@@ -2,22 +2,38 @@
 
 const Subscriber = require("../models/subscriber");
 
-exports.getSubscriptionPage = (req, res) => {
-  res.render("contact");
-};
+module.exports = {
+  index: async (req, res, next) => {
+    try {
+      res.locals.subscribers = await Subscriber.find();
+      next();
+    } catch (error) {
+      console.log(`Error fetching subscribers: ${error.message}`);
+      next(error);
+    }
+  },
 
-exports.saveSubscriber = async (req, res, next) => {
-  try {
-    const newSubscriber = new Subscriber({
-      name: req.body.name,
-      email: req.body.email,
-      zipCode: req.body.zipCode
-    });
+  indexView: (req, res) => {
+    res.render("subscribers/index");
+  },
 
-    await newSubscriber.save();
+  getSubscriptionPage: (req, res) => {
+    res.render("contact");
+  },
 
-    res.render("thanks");
-  } catch (error) {
-    next(error);
+  saveSubscriber: async (req, res, next) => {
+    try {
+      const newSubscriber = new Subscriber({
+        name: req.body.name,
+        email: req.body.email,
+        zipCode: req.body.zipCode
+      });
+
+      await newSubscriber.save();
+
+      res.render("thanks");
+    } catch (error) {
+      next(error);
+    }
   }
 };

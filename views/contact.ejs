@@ -26,13 +26,16 @@
       autocomplete="email"
       required
     >
-
     <label for="zipCode">ZIP code</label>
     <input
       type="text"
       id="zipCode"
       name="zipCode"
       autocomplete="postal-code"
+      inputmode="numeric"
+      pattern="[1-9][0-9]{4}"
+      title="Enter a 5-digit ZIP code (it can't start with 0)"
+      placeholder="12345"
       required
     >
 
