@@ -1,0 +1,25 @@
+<section class="section">
+
+  <h1 class="page-title">Users</h1>
+
+  <table class="class-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>ZIP code</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <% users.forEach(user => { %>
+        <tr>
+          <td><%= user.fullName %></td>
+          <td><%= user.email %></td>
+          <td><%= user.zipCode %></td>
+        </tr>
+      <% }); %>
+    </tbody>
+  </table>
+
+</section>

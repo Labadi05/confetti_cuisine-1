@@ -7,6 +7,7 @@ const mongoose = require("mongoose");
 const homeController = require("./controllers/homeController");
 const errorController = require("./controllers/errorController");
 const subscribersController = require("./controllers/subscribersController");
+const usersController = require("./controllers/usersController");
 
 const app = express();
 
@@ -23,6 +24,7 @@ app.get("/courses", homeController.showCourses);
 
 app.get("/contact", subscribersController.getSubscriptionPage);
 app.post("/subscribe", subscribersController.saveSubscriber);
+app.get("/users", usersController.index, usersController.indexView);
 
 app.use(errorController.pageNotFoundError);
 app.use(errorController.internalServerError);
