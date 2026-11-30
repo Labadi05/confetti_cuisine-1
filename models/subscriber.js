@@ -27,7 +27,7 @@ const subscriberSchema = new mongoose.Schema({
       ref: "Course"
     }
   ]
-});
+}, { timestamps: true });
 
 subscriberSchema.methods.getInfo = function() {
   return `Name: ${this.name} Email: ${this.email} Zip Code: ${this.zipCode}`;
