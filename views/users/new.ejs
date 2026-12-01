@@ -1,0 +1,35 @@
+<section class="section narrow">
+
+  <h1 class="page-title">Create a new user</h1>
+
+  <form action="/users/create" method="POST" class="contact-form">
+
+    <label for="inputFirstName">First name</label>
+    <input type="text" name="first" id="inputFirstName" placeholder="First" autofocus>
+
+    <label for="inputLastName">Last name</label>
+    <input type="text" name="last" id="inputLastName" placeholder="Last">
+
+    <label for="inputPassword">Password</label>
+    <input type="password" name="password" id="inputPassword" placeholder="Password" required>
+
+    <label for="inputEmail">Email address</label>
+    <input type="email" name="email" id="inputEmail" placeholder="Email address" required>
+
+    <label for="inputZipCode">ZIP code</label>
+    <input
+      type="text"
+      name="zipCode"
+      id="inputZipCode"
+      inputmode="numeric"
+      pattern="[1-9][0-9]{4}"
+      title="Enter a 5-digit ZIP code (it can't start with 0)"
+      placeholder="12345"
+      required
+    >
+
+    <button class="button" type="submit">Create user</button>
+
+  </form>
+
+</section>

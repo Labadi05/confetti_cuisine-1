@@ -1,6 +1,7 @@
 "use strict";
 
 const mongoose = require("mongoose");
+const Subscriber = require("./subscriber");
 const { Schema } = mongoose;
 
 const userSchema = new Schema(
@@ -35,6 +36,14 @@ const userSchema = new Schema(
 
 userSchema.virtual("fullName").get(function () {
   return `${this.name.first} ${this.name.last}`;
+});
+
+// Before saving, link this user to a subscriber with the same email (if any)
+userSchema.pre("save", async function () {
+  if (this.subscribedAccount === undefined) {
+    const subscriber = await Subscriber.findOne({ email: this.email });
+    if (subscriber) this.subscribedAccount = subscriber;
+  }
 });
 
 module.exports = mongoose.model("User", userSchema);

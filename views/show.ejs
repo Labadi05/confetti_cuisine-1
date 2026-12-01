@@ -1,0 +1,31 @@
+<section class="section narrow">
+
+  <h1 class="page-title">User data for <%= user.fullName %></h1>
+
+  <table class="class-table">
+    <tr>
+      <th>Name</th>
+      <td><%= user.fullName %></td>
+    </tr>
+    <tr>
+      <th>Email</th>
+      <td><%= user.email %></td>
+    </tr>
+    <tr>
+      <th>ZIP code</th>
+      <td><%= user.zipCode %></td>
+    </tr>
+    <tr>
+      <th>Password</th>
+      <td><%= user.password %></td>
+    </tr>
+  </table>
+
+  <% if (user.subscribedAccount) { %>
+    <p class="lead">
+      This user has a
+      <a href="<%= `/subscribers/${user.subscribedAccount}` %>">subscribed account</a>.
+    </p>
+  <% } %>
+
+</section>
