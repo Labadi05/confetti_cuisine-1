@@ -48,5 +48,22 @@ module.exports = {
     const redirectPath = res.locals.redirect;
     if (redirectPath) res.redirect(redirectPath);
     else next();
+  },
+
+    show: async (req, res, next) => {
+    try {
+      const user = await User.findById(req.params.id);
+      if (!user) return next();          // no such user: falls through to the 404 page
+      res.locals.user = user;
+      next();
+    } catch (error) {
+      console.log(`Error fetching user by ID: ${error.message}`);
+      next(error);
+    }
+  },
+
+  showView: (req, res) => {
+    res.render("users/show");
   }
+  
 };
