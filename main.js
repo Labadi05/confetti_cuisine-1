@@ -11,6 +11,7 @@ const usersController = require("./controllers/usersController");
 const coursesController = require("./controllers/coursesController");
 
 const app = express();
+const router = express.Router();
 
 app.set("port", process.env.PORT || 3000);
 app.set("view engine", "ejs");
@@ -20,28 +21,30 @@ app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 app.use(express.static("public"));
 
-app.get("/", homeController.showHome);
-app.get("/courses", coursesController.index, coursesController.indexView);
+app.use("/", router);
 
-app.get("/contact", subscribersController.getSubscriptionPage);
-app.post("/subscribe", subscribersController.saveSubscriber);
-app.get("/subscribers", subscribersController.index, subscribersController.indexView);
-app.get("/users", usersController.index, usersController.indexView);
+router.get("/", homeController.showHome);
+router.get("/courses", coursesController.index, coursesController.indexView);
+
+router.get("/contact", subscribersController.getSubscriptionPage);
+router.post("/subscribe", subscribersController.saveSubscriber);
+router.get("/subscribers", subscribersController.index, subscribersController.indexView);
+
+router.get("/users", usersController.index, usersController.indexView);
+router.get("/users/new", usersController.new);
+router.post("/users/create", usersController.create, usersController.redirectView);
+
 app.use(errorController.pageNotFoundError);
 app.use(errorController.internalServerError);
 
 async function startServer() {
   try {
-    await mongoose.connect(
-      "mongodb://127.0.0.1:27017/confetti_cuisine"
-    );
+    await mongoose.connect("mongodb://127.0.0.1:27017/confetti_cuisine");
 
     console.log("Connected to MongoDB with Mongoose!");
 
     app.listen(app.get("port"), () => {
-      console.log(
-        `Server running at http://localhost:${app.get("port")}`
-      );
+      console.log(`Server running at http://localhost:${app.get("port")}`);
     });
   } catch (error) {
     console.error("Unable to start the application:", error);
