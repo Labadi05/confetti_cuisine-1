@@ -29,10 +29,12 @@ router.get("/courses", coursesController.index, coursesController.indexView);
 router.get("/contact", subscribersController.getSubscriptionPage);
 router.post("/subscribe", subscribersController.saveSubscriber);
 router.get("/subscribers", subscribersController.index, subscribersController.indexView);
+router.get("/subscribers/:id", subscribersController.show, subscribersController.showView);
 
 router.get("/users", usersController.index, usersController.indexView);
 router.get("/users/new", usersController.new);
 router.post("/users/create", usersController.create, usersController.redirectView);
+router.get("/users/:id", usersController.show, usersController.showView);
 
 app.use(errorController.pageNotFoundError);
 app.use(errorController.internalServerError);
