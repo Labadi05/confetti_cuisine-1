@@ -35,5 +35,21 @@ module.exports = {
     } catch (error) {
       next(error);
     }
+  },
+
+  show: async (req, res, next) => {
+    try {
+      const subscriber = await Subscriber.findById(req.params.id);
+      if (!subscriber) return next();
+      res.locals.subscriber = subscriber;
+      next();
+    } catch (error) {
+      console.log(`Error fetching subscriber by ID: ${error.message}`);
+      next(error);
+    }
+  },
+
+  showView: (req, res) => {
+    res.render("subscribers/show");
   }
 };

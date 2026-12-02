@@ -19,7 +19,7 @@ module.exports = {
     res.render("users/index");
   },
 
-    new: (req, res) => {
+  new: (req, res) => {
     res.render("users/new");
   },
 
@@ -50,7 +50,7 @@ module.exports = {
     else next();
   },
 
-    show: async (req, res, next) => {
+  show: async (req, res, next) => {
     try {
       const user = await User.findById(req.params.id);
       if (!user) return next();          // no such user: falls through to the 404 page
@@ -65,5 +65,4 @@ module.exports = {
   showView: (req, res) => {
     res.render("users/show");
   }
-  
 };
