@@ -103,5 +103,15 @@ module.exports = {
       console.log(`Error updating user by ID: ${error.message}`);
       next(error);
     }
+  },
+    delete: async (req, res, next) => {
+    try {
+      await User.findByIdAndDelete(req.params.id);
+      res.locals.redirect = "/users";
+      next();
+    } catch (error) {
+      console.log(`Error deleting user by ID: ${error.message}`);
+      next(error);
+    }
   }
 };
