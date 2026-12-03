@@ -64,5 +64,44 @@ module.exports = {
 
   showView: (req, res) => {
     res.render("users/show");
+  },
+
+    edit: async (req, res, next) => {
+    try {
+      const user = await User.findById(req.params.id);
+      if (!user) return next();
+      res.render("users/edit", { user });
+    } catch (error) {
+      console.log(`Error fetching user by ID: ${error.message}`);
+      next(error);
+    }
+  },
+
+  update: async (req, res, next) => {
+    try {
+      const userId = req.params.id;
+      const userParams = {
+        name: {
+          first: req.body.first,
+          last: req.body.last
+        },
+        email: req.body.email,
+        password: req.body.password,
+        zipCode: req.body.zipCode
+      };
+
+      const user = await User.findByIdAndUpdate(
+        userId,
+        { $set: userParams },
+        { runValidators: true }
+      );
+
+      res.locals.redirect = `/users/${userId}`;
+      res.locals.user = user;
+      next();
+    } catch (error) {
+      console.log(`Error updating user by ID: ${error.message}`);
+      next(error);
+    }
   }
 };

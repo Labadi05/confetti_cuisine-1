@@ -8,6 +8,7 @@
         <th>Name</th>
         <th>Email</th>
         <th>ZIP code</th>
+        <th>Edit</th>
       </tr>
     </thead>
 
@@ -19,6 +20,9 @@
           </td>          
           <td><%= user.email %></td>
           <td><%= user.zipCode %></td>
+          <td>
+            <a href="<%= `/users/${user._id}/edit` %>">Edit</a>
+          </td>
         </tr>
       <% }); %>
     </tbody>
