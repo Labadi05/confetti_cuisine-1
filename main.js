@@ -3,6 +3,7 @@
 const express = require("express");
 const layouts = require("express-ejs-layouts");
 const mongoose = require("mongoose");
+const methodOverride = require("method-override");
 
 const homeController = require("./controllers/homeController");
 const errorController = require("./controllers/errorController");
@@ -21,7 +22,11 @@ app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 app.use(express.static("public"));
 
+
 app.use("/", router);
+router.use(methodOverride("_method", {
+  methods: ["POST", "GET"]
+}));
 
 router.get("/", homeController.showHome);
 router.get("/courses", coursesController.index, coursesController.indexView);
@@ -35,6 +40,9 @@ router.get("/users", usersController.index, usersController.indexView);
 router.get("/users/new", usersController.new);
 router.post("/users/create", usersController.create, usersController.redirectView);
 router.get("/users/:id", usersController.show, usersController.showView);
+router.get("/users/:id/edit", usersController.edit);
+router.put("/users/:id/update", usersController.update, usersController.redirectView);
+router.delete("/users/:id/delete", usersController.delete, usersController.redirectView);
 
 app.use(errorController.pageNotFoundError);
 app.use(errorController.internalServerError);
