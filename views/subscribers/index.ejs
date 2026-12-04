@@ -8,6 +8,8 @@
         <th>Name</th>
         <th>Email</th>
         <th>ZIP code</th>
+        <th>Edit</th>
+        <th>Delete</th>
       </tr>
     </thead>
 
@@ -19,9 +21,23 @@
           </td>
           <td><%= subscriber.email %></td>
           <td><%= subscriber.zipCode %></td>
+          <td>
+            <a href="<%= `/subscribers/${subscriber._id}/edit` %>">Edit</a>
+          </td>
+          <td>
+            <form
+              method="POST"
+              action="<%= `/subscribers/${subscriber._id}/delete?_method=DELETE` %>"
+              onsubmit="return confirm('Are you sure you want to delete this subscriber?')"
+            >
+              <button type="submit" class="button button-quiet">Delete</button>
+            </form>
+          </td>
         </tr>
       <% }); %>
     </tbody>
   </table>
+
+  <a class="button" href="/subscribers/new">Add a subscriber</a>
 
 </section>

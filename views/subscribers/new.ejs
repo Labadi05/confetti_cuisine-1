@@ -1,0 +1,29 @@
+<section class="section narrow">
+
+  <h1 class="page-title">Add a subscriber</h1>
+
+  <form action="/subscribers/create" method="POST" class="contact-form">
+
+    <label for="name">Name</label>
+    <input type="text" name="name" id="name" placeholder="Name" required autofocus>
+
+    <label for="email">Email</label>
+    <input type="email" name="email" id="email" placeholder="Email" required>
+
+    <label for="zipCode">ZIP code</label>
+    <input
+      type="text"
+      name="zipCode"
+      id="zipCode"
+      inputmode="numeric"
+      pattern="[1-9][0-9]{4}"
+      title="Enter a 5-digit ZIP code (it can't start with 0)"
+      placeholder="12345"
+      required
+    >
+
+    <button class="button" type="submit">Add subscriber</button>
+
+  </form>
+
+</section>
