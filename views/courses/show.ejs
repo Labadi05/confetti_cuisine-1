@@ -1,0 +1,42 @@
+<section class="section narrow">
+
+  <h1 class="page-title"><%= course.title %></h1>
+
+  <table class="class-table">
+    <tr>
+      <th>Description</th>
+      <td><%= course.description %></td>
+    </tr>
+    <tr>
+      <th>Items to bring</th>
+      <td><%= course.items.length ? course.items.join(", ") : "Nothing special" %></td>
+    </tr>
+    <tr>
+      <th>Length</th>
+      <td><%= course.length %></td>
+    </tr>
+    <tr>
+      <th>Price</th>
+      <td>$<%= course.cost %></td>
+    </tr>
+    <% if (course.zipCode) { %>
+      <tr>
+        <th>ZIP code</th>
+        <td><%= course.zipCode %></td>
+      </tr>
+    <% } %>
+  </table>
+
+  <p><a href="/courses">View all courses</a></p>
+
+  <p><a href="<%= `/courses/${course._id}/edit` %>">Edit course details</a></p>
+
+  <form
+    method="POST"
+    action="<%= `/courses/${course._id}/delete?_method=DELETE` %>"
+    onsubmit="return confirm('Are you sure you want to delete this course?')"
+  >
+    <button type="submit" class="button button-quiet">Delete course</button>
+  </form>
+
+</section>
