@@ -1,0 +1,37 @@
+<section class="section narrow">
+
+  <h1 class="page-title">Edit course</h1>
+
+  <form method="POST" action="<%= `/courses/${course._id}/update?_method=PUT` %>" class="contact-form">
+
+    <label for="title">Title</label>
+    <input type="text" name="title" id="title" value="<%= course.title %>" required autofocus>
+
+    <label for="description">Description</label>
+    <textarea name="description" id="description" rows="4" required><%= course.description %></textarea>
+
+    <label for="items">Items to bring (separated by commas)</label>
+    <input type="text" name="items" id="items" value="<%= course.items.join(', ') %>">
+
+    <label for="length">Length</label>
+    <input type="text" name="length" id="length" value="<%= course.length %>" required>
+
+    <label for="cost">Price ($)</label>
+    <input type="number" name="cost" id="cost" min="0" step="1" value="<%= course.cost %>" required>
+
+    <label for="zipCode">ZIP code (optional)</label>
+    <input
+      type="text"
+      name="zipCode"
+      id="zipCode"
+      inputmode="numeric"
+      pattern="[1-9][0-9]{4}"
+      title="Enter a 5-digit ZIP code (it can't start with 0)"
+      value="<%= course.zipCode || '' %>"
+    >
+
+    <button class="button" type="submit">Update</button>
+
+  </form>
+
+</section>
