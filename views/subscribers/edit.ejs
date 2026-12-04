@@ -1,0 +1,29 @@
+<section class="section narrow">
+
+  <h1 class="page-title">Edit subscriber</h1>
+
+  <form method="POST" action="<%= `/subscribers/${subscriber._id}/update?_method=PUT` %>" class="contact-form">
+
+    <label for="name">Name</label>
+    <input type="text" name="name" id="name" value="<%= subscriber.name %>" required autofocus>
+
+    <label for="email">Email</label>
+    <input type="email" name="email" id="email" value="<%= subscriber.email %>" required>
+
+    <label for="zipCode">ZIP code</label>
+    <input
+      type="text"
+      name="zipCode"
+      id="zipCode"
+      inputmode="numeric"
+      pattern="[1-9][0-9]{4}"
+      title="Enter a 5-digit ZIP code (it can't start with 0)"
+      value="<%= subscriber.zipCode %>"
+      required
+    >
+
+    <button class="button" type="submit">Update</button>
+
+  </form>
+
+</section>
