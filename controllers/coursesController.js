@@ -3,16 +3,17 @@
 const Course = require("../models/course");
 
 // Turns the posted form data into an object that matches the Course schema
-const getCourseParams = body => {
+const getCourseParams = (body) => {
   const params = {
     title: body.title,
     description: body.description,
     items: (body.items || "")
       .split(",")
-      .map(item => item.trim())
+      .map((item) => item.trim())
       .filter(Boolean),
     length: body.length,
-    cost: body.cost
+    cost: body.cost,
+    maxStudents: body.maxStudents,
   };
 
   if (body.zipCode) params.zipCode = body.zipCode;
@@ -84,7 +85,7 @@ module.exports = {
       await Course.findByIdAndUpdate(
         courseId,
         { $set: getCourseParams(req.body) },
-        { runValidators: true }
+        { runValidators: true },
       );
 
       res.locals.redirect = `/courses/${courseId}`;
@@ -110,5 +111,5 @@ module.exports = {
     const redirectPath = res.locals.redirect;
     if (redirectPath) res.redirect(redirectPath);
     else next();
-  }
+  },
 };

@@ -28,23 +28,31 @@ router.use(methodOverride("_method", {
   methods: ["POST", "GET"]
 }));
 
-router.get("/", homeController.showHome);
+// Any :id in a URL must look like a real MongoDB ID, otherwise show the 404 page
+router.param("id", (req, res, next, id) => {
+  if (!mongoose.isObjectIdOrHexString(id)) {
+    return errorController.pageNotFoundError(req, res);
+  }
+  next();
+});
+
+router.get("/", homeController.index);
+
 router.get("/courses", coursesController.index, coursesController.indexView);
 router.get("/courses/new", coursesController.new);
 router.post("/courses/create", coursesController.create, coursesController.redirectView);
+router.get("/courses/:id", coursesController.show, coursesController.showView);
 router.get("/courses/:id/edit", coursesController.edit);
 router.put("/courses/:id/update", coursesController.update, coursesController.redirectView);
 router.delete("/courses/:id/delete", coursesController.delete, coursesController.redirectView);
-router.get("/courses/:id", coursesController.show, coursesController.showView);
-router.get("/contact", subscribersController.getSubscriptionPage);
-router.post("/subscribe", subscribersController.saveSubscriber);
+
 router.get("/subscribers", subscribersController.index, subscribersController.indexView);
 router.get("/subscribers/new", subscribersController.new);
 router.post("/subscribers/create", subscribersController.create, subscribersController.redirectView);
+router.get("/subscribers/:id", subscribersController.show, subscribersController.showView);
 router.get("/subscribers/:id/edit", subscribersController.edit);
 router.put("/subscribers/:id/update", subscribersController.update, subscribersController.redirectView);
 router.delete("/subscribers/:id/delete", subscribersController.delete, subscribersController.redirectView);
-router.get("/subscribers/:id", subscribersController.show, subscribersController.showView);
 
 router.get("/users", usersController.index, usersController.indexView);
 router.get("/users/new", usersController.new);

@@ -17,29 +17,10 @@ module.exports = {
     res.render("subscribers/index");
   },
 
-  getSubscriptionPage: (req, res) => {
-    res.render("contact");
-  },
-
-  saveSubscriber: async (req, res, next) => {
-    try {
-      const newSubscriber = new Subscriber({
-        name: req.body.name,
-        email: req.body.email,
-        zipCode: req.body.zipCode
-      });
-
-      await newSubscriber.save();
-
-      res.render("thanks");
-    } catch (error) {
-      next(error);
-    }
-  },
 
   show: async (req, res, next) => {
     try {
-      const subscriber = await Subscriber.findById(req.params.id);
+      const subscriber = await Subscriber.findById(req.params.id).populate("courses");
       if (!subscriber) return next();
       res.locals.subscriber = subscriber;
       next();

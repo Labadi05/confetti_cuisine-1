@@ -1,7 +1,7 @@
 "use strict";
 
 module.exports = {
-  showHome: (req, res) => {
+  index: (req, res) => {
     res.render("index");
   }
 };

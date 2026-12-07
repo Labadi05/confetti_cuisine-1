@@ -28,6 +28,16 @@
     </p>
   <% } %>
 
+    <p>This user has <%= user.courses.length %> associated course(s)</p>
+
+  <% if (user.courses.length) { %>
+    <ul>
+      <% user.courses.forEach(course => { %>
+        <li><a href="<%= `/courses/${course._id}` %>"><%= course.title %></a></li>
+      <% }); %>
+    </ul>
+  <% } %>
+
     <p><a href="/users">View all users</a></p>
 
   <p><a href="<%= `/users/${user._id}/edit` %>">Edit user details</a></p>
