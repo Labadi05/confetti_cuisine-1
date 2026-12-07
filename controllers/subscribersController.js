@@ -39,7 +39,7 @@ module.exports = {
 
   show: async (req, res, next) => {
     try {
-      const subscriber = await Subscriber.findById(req.params.id);
+      const subscriber = await Subscriber.findById(req.params.id).populate("courses");
       if (!subscriber) return next();
       res.locals.subscriber = subscriber;
       next();

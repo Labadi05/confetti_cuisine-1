@@ -52,7 +52,7 @@ module.exports = {
 
   show: async (req, res, next) => {
     try {
-      const user = await User.findById(req.params.id);
+      const user = await User.findById(req.params.id).populate("courses");
       if (!user) return next();          // no such user: falls through to the 404 page
       res.locals.user = user;
       next();

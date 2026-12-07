@@ -28,6 +28,14 @@ router.use(methodOverride("_method", {
   methods: ["POST", "GET"]
 }));
 
+// Any :id in a URL must look like a real MongoDB ID, otherwise show the 404 page
+router.param("id", (req, res, next, id) => {
+  if (!mongoose.isObjectIdOrHexString(id)) {
+    return errorController.pageNotFoundError(req, res);
+  }
+  next();
+});
+
 router.get("/", homeController.showHome);
 router.get("/courses", coursesController.index, coursesController.indexView);
 router.get("/courses/new", coursesController.new);

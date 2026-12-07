@@ -17,6 +17,16 @@
     </tr>
   </table>
 
+    <p>This subscriber has <%= subscriber.courses.length %> associated course(s)</p>
+
+  <% if (subscriber.courses.length) { %>
+    <ul>
+      <% subscriber.courses.forEach(course => { %>
+        <li><a href="<%= `/courses/${course._id}` %>"><%= course.title %></a></li>
+      <% }); %>
+    </ul>
+  <% } %>
+
     <p><a href="/subscribers">View all subscribers</a></p>
 
   <p><a href="<%= `/subscribers/${subscriber._id}/edit` %>">Edit subscriber details</a></p>
