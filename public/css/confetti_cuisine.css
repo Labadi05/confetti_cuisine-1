@@ -309,3 +309,29 @@ a {
     margin: 10px 0 0;
   }
 }
+
+
+.flashes {
+  max-width: 60rem;
+  margin: 1rem auto 0;
+  padding: 0 1rem;
+}
+
+.flash {
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.5rem;
+  border: 1px solid;
+  border-radius: 6px;
+}
+
+.flash.success {
+  background: #e7f6ec;
+  color: #14532d;
+  border-color: #86d19f;
+}
+
+.flash.error {
+  background: #fdecea;
+  color: #7f1d1d;
+  border-color: #f1a7a1;
+}

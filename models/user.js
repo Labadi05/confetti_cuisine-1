@@ -35,7 +35,7 @@ const userSchema = new Schema(
 );
 
 userSchema.virtual("fullName").get(function () {
-  return `${this.name.first} ${this.name.last}`;
+  return [this.name.first, this.name.last].filter(Boolean).join(" ");
 });
 
 // Before saving, link this user to a subscriber with the same email (if any)

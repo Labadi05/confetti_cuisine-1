@@ -1,6 +1,15 @@
 "use strict";
 
 const User = require("../models/user");
+const getUserParams = body => ({
+  name: {
+    first: body.first,
+    last: body.last
+  },
+  email: body.email,
+  password: body.password,
+  zipCode: body.zipCode
+});
 
 module.exports = {
   // Runs the query and stores the results for the next middleware
@@ -23,24 +32,18 @@ module.exports = {
     res.render("users/new");
   },
 
-  create: async (req, res, next) => {
+   create: async (req, res, next) => {
     try {
-      const userParams = {
-        name: {
-          first: req.body.first,
-          last: req.body.last
-        },
-        email: req.body.email,
-        password: req.body.password,
-        zipCode: req.body.zipCode
-      };
-
-      res.locals.user = await User.create(userParams);
+      const user = await User.create(getUserParams(req.body));
+      req.flash("success", `${user.fullName}'s account created successfully!`);
       res.locals.redirect = "/users";
+      res.locals.user = user;
       next();
     } catch (error) {
       console.log(`Error saving user: ${error.message}`);
-      next(error);
+      res.locals.redirect = "/users/new";
+      req.flash("error", `Failed to create user account because: ${error.message}.`);
+      next();
     }
   },
 
