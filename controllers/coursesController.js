@@ -2,6 +2,11 @@
 
 const Course = require("../models/course");
 
+const describeError = error =>
+  error.code === 11000
+    ? "a course with that title already exists"
+    : error.message;
+
 // Turns the posted form data into an object that matches the Course schema
 const getCourseParams = (body) => {
   const params = {
@@ -40,14 +45,18 @@ module.exports = {
     res.render("courses/new");
   },
 
-  create: async (req, res, next) => {
+    create: async (req, res, next) => {
     try {
-      res.locals.course = await Course.create(getCourseParams(req.body));
+      const course = await Course.create(getCourseParams(req.body));
+      req.flash("success", `${course.title} was added successfully!`);
       res.locals.redirect = "/courses";
+      res.locals.course = course;
       next();
     } catch (error) {
       console.log(`Error saving course: ${error.message}`);
-      next(error);
+      req.flash("error", `Failed to add the course because ${describeError(error)}.`);
+      res.locals.redirect = "/courses/new";
+      next();
     }
   },
 
@@ -78,35 +87,39 @@ module.exports = {
     }
   },
 
-  update: async (req, res, next) => {
-    try {
-      const courseId = req.params.id;
+    update: async (req, res, next) => {
+    const courseId = req.params.id;
 
+    try {
       await Course.findByIdAndUpdate(
         courseId,
         { $set: getCourseParams(req.body) },
-        { runValidators: true },
+        { runValidators: true }
       );
 
+      req.flash("success", "Course updated successfully!");
       res.locals.redirect = `/courses/${courseId}`;
       next();
     } catch (error) {
       console.log(`Error updating course by ID: ${error.message}`);
-      next(error);
+      req.flash("error", `Failed to update the course because ${describeError(error)}.`);
+      res.locals.redirect = `/courses/${courseId}/edit`;
+      next();
     }
   },
 
-  delete: async (req, res, next) => {
+    delete: async (req, res, next) => {
     try {
       await Course.findByIdAndDelete(req.params.id);
-      res.locals.redirect = "/courses";
-      next();
+      req.flash("success", "Course deleted.");
     } catch (error) {
       console.log(`Error deleting course by ID: ${error.message}`);
-      next(error);
+      req.flash("error", `Failed to delete the course because ${error.message}.`);
     }
-  },
 
+    res.locals.redirect = "/courses";
+    next();
+  },
   redirectView: (req, res, next) => {
     const redirectPath = res.locals.redirect;
     if (redirectPath) res.redirect(redirectPath);

@@ -1,6 +1,18 @@
 "use strict";
 
 const User = require("../models/user");
+const getUserParams = (body) => ({
+  name: {
+    first: body.first,
+    last: body.last,
+  },
+  email: body.email,
+  password: body.password,
+  zipCode: body.zipCode,
+});
+
+const describeError = (error) =>
+  error.code === 11000 ? "that email address is already in use" : error.message;
 
 module.exports = {
   // Runs the query and stores the results for the next middleware
@@ -25,22 +37,19 @@ module.exports = {
 
   create: async (req, res, next) => {
     try {
-      const userParams = {
-        name: {
-          first: req.body.first,
-          last: req.body.last
-        },
-        email: req.body.email,
-        password: req.body.password,
-        zipCode: req.body.zipCode
-      };
-
-      res.locals.user = await User.create(userParams);
+      const user = await User.create(getUserParams(req.body));
+      req.flash("success", `${user.fullName}'s account created successfully!`);
       res.locals.redirect = "/users";
+      res.locals.user = user;
       next();
     } catch (error) {
       console.log(`Error saving user: ${error.message}`);
-      next(error);
+      res.locals.redirect = "/users/new";
+      req.flash(
+        "error",
+        `Failed to create user account because ${describeError(error)}.`,
+      );
+      next();
     }
   },
 
@@ -53,7 +62,7 @@ module.exports = {
   show: async (req, res, next) => {
     try {
       const user = await User.findById(req.params.id).populate("courses");
-      if (!user) return next();          // no such user: falls through to the 404 page
+      if (!user) return next(); // no such user: falls through to the 404 page
       res.locals.user = user;
       next();
     } catch (error) {
@@ -66,7 +75,7 @@ module.exports = {
     res.render("users/show");
   },
 
-    edit: async (req, res, next) => {
+  edit: async (req, res, next) => {
     try {
       const user = await User.findById(req.params.id);
       if (!user) return next();
@@ -78,40 +87,39 @@ module.exports = {
   },
 
   update: async (req, res, next) => {
-    try {
-      const userId = req.params.id;
-      const userParams = {
-        name: {
-          first: req.body.first,
-          last: req.body.last
-        },
-        email: req.body.email,
-        password: req.body.password,
-        zipCode: req.body.zipCode
-      };
+    const userId = req.params.id;
 
+    try {
       const user = await User.findByIdAndUpdate(
         userId,
-        { $set: userParams },
-        { runValidators: true }
+        { $set: getUserParams(req.body) },
+        { runValidators: true },
       );
 
+      req.flash("success", "User updated successfully!");
       res.locals.redirect = `/users/${userId}`;
       res.locals.user = user;
       next();
     } catch (error) {
       console.log(`Error updating user by ID: ${error.message}`);
-      next(error);
+      req.flash(
+        "error",
+        `Failed to update the user because ${describeError(error)}.`,
+      );
+      res.locals.redirect = `/users/${userId}/edit`;
+      next();
     }
   },
-    delete: async (req, res, next) => {
+  delete: async (req, res, next) => {
     try {
       await User.findByIdAndDelete(req.params.id);
-      res.locals.redirect = "/users";
-      next();
+      req.flash("success", "User deleted.");
     } catch (error) {
       console.log(`Error deleting user by ID: ${error.message}`);
-      next(error);
+      req.flash("error", `Failed to delete the user because ${error.message}.`);
     }
-  }
+
+    res.locals.redirect = "/users";
+    next();
+  },
 };

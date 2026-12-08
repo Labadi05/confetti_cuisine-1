@@ -4,6 +4,9 @@ const express = require("express");
 const layouts = require("express-ejs-layouts");
 const mongoose = require("mongoose");
 const methodOverride = require("method-override");
+const expressSession = require("express-session");
+const cookieParser = require("cookie-parser");
+const connectFlash = require("connect-flash");
 
 const homeController = require("./controllers/homeController");
 const errorController = require("./controllers/errorController");
@@ -27,6 +30,26 @@ app.use("/", router);
 router.use(methodOverride("_method", {
   methods: ["POST", "GET"]
 }));
+
+// The book hard-codes this secret. For now we read it from an environment variable if it exists.
+// (Unit 8 shows how to store secrets properly.)
+const sessionSecret = process.env.SESSION_SECRET || "dev_only_secret_change_me";
+
+router.use(cookieParser(sessionSecret));
+router.use(expressSession({
+  secret: sessionSecret,
+  cookie: {
+    maxAge: 4000000
+  },
+  resave: false,
+  saveUninitialized: false
+}));
+router.use(connectFlash());
+
+router.use((req, res, next) => {
+  res.locals.flashMessages = req.flash();
+  next();
+});
 
 // Any :id in a URL must look like a real MongoDB ID, otherwise show the 404 page
 router.param("id", (req, res, next, id) => {
