@@ -1,6 +1,7 @@
 "use strict";
 
 const User = require("../models/user");
+const { body, validationResult } = require("express-validator");
 const getUserParams = (body) => ({
   name: {
     first: body.first,
@@ -36,6 +37,8 @@ module.exports = {
   },
 
   create: async (req, res, next) => {
+    if (req.skip) return next();
+    
     try {
       const user = await User.create(getUserParams(req.body));
       req.flash("success", `${user.fullName}'s account created successfully!`);
@@ -85,6 +88,27 @@ module.exports = {
       next(error);
     }
   },
+
+    validate: [
+    body("email").trim().isEmail().withMessage("Email is invalid"),
+    body("zipCode")
+      .trim()
+      .isInt({ min: 10000, max: 99999 })
+      .withMessage("Zip code is invalid"),
+    body("password").notEmpty().withMessage("Password cannot be empty"),
+
+    (req, res, next) => {
+      const errors = validationResult(req);
+
+      if (!errors.isEmpty()) {
+        req.skip = true;
+        req.flash("error", errors.array().map(error => error.msg).join(" and "));
+        res.locals.redirect = "/users/new";
+      }
+
+      next();
+    }
+  ],
 
   show: async (req, res, next) => {
     try {
@@ -136,7 +160,7 @@ module.exports = {
       next();
     }
   },
-  
+
   delete: async (req, res, next) => {
     try {
       await User.findByIdAndDelete(req.params.id);
