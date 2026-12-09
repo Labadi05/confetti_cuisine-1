@@ -3,6 +3,7 @@
 const mongoose = require("mongoose");
 const Subscriber = require("./subscriber");
 const { Schema } = mongoose;
+const bcrypt = require("bcrypt");
 
 const userSchema = new Schema(
   {
@@ -45,5 +46,16 @@ userSchema.pre("save", async function () {
     if (subscriber) this.subscribedAccount = subscriber;
   }
 });
+
+// Hash the password before saving, but only when it was set or changed
+userSchema.pre("save", async function () {
+  if (!this.isModified("password")) return;
+  this.password = await bcrypt.hash(this.password, 10);
+});
+
+// Compares a typed password with the stored hash
+userSchema.methods.passwordComparison = function (inputPassword) {
+  return bcrypt.compare(inputPassword, this.password);
+};
 
 module.exports = mongoose.model("User", userSchema);
