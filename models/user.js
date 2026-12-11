@@ -1,9 +1,10 @@
 "use strict";
 
 const mongoose = require("mongoose");
+const passportLocalMongooseModule = require("passport-local-mongoose");
+const passportLocalMongoose = passportLocalMongooseModule.default || passportLocalMongooseModule;
 const Subscriber = require("./subscriber");
 const { Schema } = mongoose;
-const bcrypt = require("bcrypt");
 
 const userSchema = new Schema(
   {
@@ -23,12 +24,6 @@ const userSchema = new Schema(
       min: [10000, "Zip code too short"],
       max: 99999
     },
-    // Plain text for now, as the book does in this unit.
-    // We'll hash passwords in unit 5.
-    password: {
-      type: String,
-      required: true
-    },
     courses: [{ type: Schema.Types.ObjectId, ref: "Course" }],
     subscribedAccount: { type: Schema.Types.ObjectId, ref: "Subscriber" }
   },
@@ -47,15 +42,10 @@ userSchema.pre("save", async function () {
   }
 });
 
-// Hash the password before saving, but only when it was set or changed
-userSchema.pre("save", async function () {
-  if (!this.isModified("password")) return;
-  this.password = await bcrypt.hash(this.password, 10);
+// Passport handles the password: it adds hash and salt fields and hashing methods.
+// This must come before the model is created.
+userSchema.plugin(passportLocalMongoose, {
+  usernameField: "email"
 });
-
-// Compares a typed password with the stored hash
-userSchema.methods.passwordComparison = function (inputPassword) {
-  return bcrypt.compare(inputPassword, this.password);
-};
 
 module.exports = mongoose.model("User", userSchema);
