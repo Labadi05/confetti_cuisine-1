@@ -1,5 +1,5 @@
 "use strict";
-
+const passport = require("passport");
 const User = require("../models/user");
 const { body, validationResult } = require("express-validator");
 const getUserParams = (body) => ({
@@ -12,8 +12,10 @@ const getUserParams = (body) => ({
   zipCode: body.zipCode,
 });
 
-const describeError = (error) =>
-  error.code === 11000 ? "that email address is already in use" : error.message;
+const describeError = error =>
+  error.code === 11000 || error.name === "UserExistsError"
+    ? "that email address is already in use"
+    : error.message;
 
 module.exports = {
   // Runs the query and stores the results for the next middleware
@@ -36,22 +38,21 @@ module.exports = {
     res.render("users/new");
   },
 
-  create: async (req, res, next) => {
+    create: async (req, res, next) => {
     if (req.skip) return next();
-    
+
     try {
-      const user = await User.create(getUserParams(req.body));
-      req.flash("success", `${user.fullName}'s account created successfully!`);
+      const { password, ...fields } = getUserParams(req.body);
+      const user = await User.register(new User(fields), password);
+
+      req.flash("success", `${user.fullName || user.email}'s account created successfully!`);
       res.locals.redirect = "/users";
       res.locals.user = user;
       next();
     } catch (error) {
       console.log(`Error saving user: ${error.message}`);
+      req.flash("error", `Failed to create user account because ${describeError(error)}.`);
       res.locals.redirect = "/users/new";
-      req.flash(
-        "error",
-        `Failed to create user account because ${describeError(error)}.`,
-      );
       next();
     }
   },
@@ -66,27 +67,21 @@ module.exports = {
     res.render("users/login");
   },
 
-  authenticate: async (req, res, next) => {
-    try {
-      const user = await User.findOne({ email: req.body.email });
-      const passwordsMatch = user
-        ? await user.passwordComparison(req.body.password)
-        : false;
+    authenticate: passport.authenticate("local", {
+    failureRedirect: "/users/login",
+    failureFlash: "Failed to log in: incorrect email or password.",
+    successRedirect: "/",
+    successFlash: "Logged in!"
+  }),
 
-      if (passwordsMatch) {
-        req.flash("success", `${user.fullName || user.email} logged in successfully!`);
-        res.locals.redirect = `/users/${user._id}`;
-        res.locals.user = user;
-      } else {
-        req.flash("error", "Failed to log in: incorrect email or password.");
-        res.locals.redirect = "/users/login";
-      }
+  logout: (req, res, next) => {
+    req.logout(error => {
+      if (error) return next(error);
 
+      req.flash("success", "You have been logged out!");
+      res.locals.redirect = "/";
       next();
-    } catch (error) {
-      console.log(`Error logging in user: ${error.message}`);
-      next(error);
-    }
+    });
   },
 
     validate: [
@@ -137,7 +132,7 @@ module.exports = {
     }
   },
 
-   update: async (req, res, next) => {
+     update: async (req, res, next) => {
     const userId = req.params.id;
 
     try {
@@ -146,7 +141,7 @@ module.exports = {
 
       const { password, ...fields } = getUserParams(req.body);
       user.set(fields);
-      if (password) user.password = password;   // blank means "keep the current password"
+      if (password) await user.setPassword(password);   // blank means "keep the current password"
       await user.save();
 
       req.flash("success", "User updated successfully!");
