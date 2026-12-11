@@ -25,7 +25,8 @@ const userSchema = new Schema(
       max: 99999
     },
     courses: [{ type: Schema.Types.ObjectId, ref: "Course" }],
-    subscribedAccount: { type: Schema.Types.ObjectId, ref: "Subscriber" }
+    subscribedAccount: { type: Schema.Types.ObjectId, ref: "Subscriber" },
+    isAdmin: { type: Boolean, default: false }
   },
   { timestamps: true }
 );

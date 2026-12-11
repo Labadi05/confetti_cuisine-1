@@ -19,7 +19,7 @@
       <th>Price</th>
       <td>$<%= course.cost %></td>
     </tr>
-        <tr>
+    <tr>
       <th>Max students</th>
       <td><%= course.maxStudents %></td>
     </tr>
@@ -33,14 +33,16 @@
 
   <p><a href="/courses">View all courses</a></p>
 
-  <p><a href="<%= `/courses/${course._id}/edit` %>">Edit course details</a></p>
+  <% if (isAdmin) { %>
+    <p><a href="<%= `/courses/${course._id}/edit` %>">Edit course details</a></p>
 
-  <form
-    method="POST"
-    action="<%= `/courses/${course._id}/delete?_method=DELETE` %>"
-    onsubmit="return confirm('Are you sure you want to delete this course?')"
-  >
-    <button type="submit" class="button button-quiet">Delete course</button>
-  </form>
+    <form
+      method="POST"
+      action="<%= `/courses/${course._id}/delete?_method=DELETE` %>"
+      onsubmit="return confirm('Are you sure you want to delete this course?')"
+    >
+      <button type="submit" class="button button-quiet">Delete course</button>
+    </form>
+  <% } %>
 
 </section>
