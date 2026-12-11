@@ -1,10 +1,8 @@
 "use strict";
 
 const Subscriber = require("../models/subscriber");
-const describeError = error =>
-  error.code === 11000
-    ? "that email address is already in use"
-    : error.message;
+const describeError = (error) =>
+  error.code === 11000 ? "that email address is already in use" : error.message;
 
 module.exports = {
   index: async (req, res, next) => {
@@ -21,10 +19,11 @@ module.exports = {
     res.render("subscribers/index");
   },
 
-
   show: async (req, res, next) => {
     try {
-      const subscriber = await Subscriber.findById(req.params.id).populate("courses");
+      const subscriber = await Subscriber.findById(req.params.id).populate(
+        "courses",
+      );
       if (!subscriber) return next();
       res.locals.subscriber = subscriber;
       next();
@@ -37,16 +36,16 @@ module.exports = {
   showView: (req, res) => {
     res.render("subscribers/show");
   },
-    new: (req, res) => {
+  new: (req, res) => {
     res.render("subscribers/new");
   },
 
-   create: async (req, res, next) => {
+  create: async (req, res, next) => {
     try {
       const subscriber = await Subscriber.create({
         name: req.body.name,
         email: req.body.email,
-        zipCode: req.body.zipCode
+        zipCode: req.body.zipCode,
       });
 
       req.flash("success", `${subscriber.name} subscribed successfully!`);
@@ -55,8 +54,12 @@ module.exports = {
       next();
     } catch (error) {
       console.log(`Error saving subscriber: ${error.message}`);
-      req.flash("error", `Failed to subscribe because ${describeError(error)}.`);
-      res.locals.redirect = "/subscribers/new";
+      req.flash(
+        "error",
+        `Failed to subscribe because ${describeError(error)}.`,
+      );
+      res.locals.redirect =
+        req.isAuthenticated() && req.user.isAdmin ? "/subscribers" : "/";
       next();
     }
   },
@@ -72,7 +75,7 @@ module.exports = {
     }
   },
 
-    update: async (req, res, next) => {
+  update: async (req, res, next) => {
     const subscriberId = req.params.id;
 
     try {
@@ -82,10 +85,10 @@ module.exports = {
           $set: {
             name: req.body.name,
             email: req.body.email,
-            zipCode: req.body.zipCode
-          }
+            zipCode: req.body.zipCode,
+          },
         },
-        { runValidators: true }
+        { runValidators: true },
       );
 
       req.flash("success", "Subscriber updated successfully!");
@@ -93,19 +96,25 @@ module.exports = {
       next();
     } catch (error) {
       console.log(`Error updating subscriber by ID: ${error.message}`);
-      req.flash("error", `Failed to update the subscriber because ${describeError(error)}.`);
+      req.flash(
+        "error",
+        `Failed to update the subscriber because ${describeError(error)}.`,
+      );
       res.locals.redirect = `/subscribers/${subscriberId}/edit`;
       next();
     }
   },
 
-    delete: async (req, res, next) => {
+  delete: async (req, res, next) => {
     try {
       await Subscriber.findByIdAndDelete(req.params.id);
       req.flash("success", "Subscriber deleted.");
     } catch (error) {
       console.log(`Error deleting subscriber by ID: ${error.message}`);
-      req.flash("error", `Failed to delete the subscriber because ${error.message}.`);
+      req.flash(
+        "error",
+        `Failed to delete the subscriber because ${error.message}.`,
+      );
     }
 
     res.locals.redirect = "/subscribers";
@@ -116,5 +125,5 @@ module.exports = {
     const redirectPath = res.locals.redirect;
     if (redirectPath) res.redirect(redirectPath);
     else next();
-  }
+  },
 };

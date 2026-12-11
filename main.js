@@ -8,6 +8,7 @@ const expressSession = require("express-session");
 const cookieParser = require("cookie-parser");
 const connectFlash = require("connect-flash");
 const passport = require("passport");
+const { requireAdmin, requireSelfOrAdmin } = require("./middleware/auth");
 
 const User = require("./models/user");
 
@@ -63,6 +64,7 @@ router.use((req, res, next) => {
   res.locals.flashMessages = req.flash();
   res.locals.loggedIn = req.isAuthenticated();
   res.locals.currentUser = req.user;
+  res.locals.isAdmin = Boolean(req.user && req.user.isAdmin);
   next();
 });
 
@@ -77,32 +79,31 @@ router.param("id", (req, res, next, id) => {
 router.get("/", homeController.index);
 
 router.get("/courses", coursesController.index, coursesController.indexView);
-router.get("/courses/new", coursesController.new);
-router.post("/courses/create", coursesController.create, coursesController.redirectView);
+router.get("/courses/new", requireAdmin, coursesController.new);
+router.post("/courses/create", requireAdmin, coursesController.create, coursesController.redirectView);
 router.get("/courses/:id", coursesController.show, coursesController.showView);
-router.get("/courses/:id/edit", coursesController.edit);
-router.put("/courses/:id/update", coursesController.update, coursesController.redirectView);
-router.delete("/courses/:id/delete", coursesController.delete, coursesController.redirectView);
+router.get("/courses/:id/edit", requireAdmin, coursesController.edit);
+router.put("/courses/:id/update", requireAdmin, coursesController.update, coursesController.redirectView);
+router.delete("/courses/:id/delete", requireAdmin, coursesController.delete, coursesController.redirectView);
 
-router.get("/subscribers", subscribersController.index, subscribersController.indexView);
+router.get("/subscribers", requireAdmin, subscribersController.index, subscribersController.indexView);
 router.get("/subscribers/new", subscribersController.new);
 router.post("/subscribers/create", subscribersController.create, subscribersController.redirectView);
-router.get("/subscribers/:id", subscribersController.show, subscribersController.showView);
-router.get("/subscribers/:id/edit", subscribersController.edit);
-router.put("/subscribers/:id/update", subscribersController.update, subscribersController.redirectView);
-router.delete("/subscribers/:id/delete", subscribersController.delete, subscribersController.redirectView);
+router.get("/subscribers/:id", requireAdmin, subscribersController.show, subscribersController.showView);
+router.get("/subscribers/:id/edit", requireAdmin, subscribersController.edit);
+router.put("/subscribers/:id/update", requireAdmin, subscribersController.update, subscribersController.redirectView);
+router.delete("/subscribers/:id/delete", requireAdmin, subscribersController.delete, subscribersController.redirectView);
 
-router.get("/users", usersController.index, usersController.indexView);
+router.get("/users", requireAdmin, usersController.index, usersController.indexView);
 router.get("/users/new", usersController.new);
 router.post("/users/create", usersController.validate, usersController.create, usersController.redirectView);
 router.get("/users/login", usersController.login);
 router.post("/users/login", usersController.authenticate);
 router.get("/users/logout", usersController.logout, usersController.redirectView);
-router.get("/users/:id", usersController.show, usersController.showView);
-router.get("/users/:id/edit", usersController.edit);
-router.put("/users/:id/update", usersController.update, usersController.redirectView);
-router.delete("/users/:id/delete", usersController.delete, usersController.redirectView);
-
+router.get("/users/:id", requireSelfOrAdmin, usersController.show, usersController.showView);
+router.get("/users/:id/edit", requireSelfOrAdmin, usersController.edit);
+router.put("/users/:id/update", requireSelfOrAdmin, usersController.update, usersController.redirectView);
+router.delete("/users/:id/delete", requireAdmin, usersController.delete, usersController.redirectView);
 app.use(errorController.pageNotFoundError);
 app.use(errorController.internalServerError);
 

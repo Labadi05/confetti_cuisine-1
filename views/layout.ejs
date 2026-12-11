@@ -23,6 +23,10 @@
       <a href="/subscribers/new">Subscribe</a>
             <% if (typeof loggedIn !== "undefined" && loggedIn) { %>
         <a href="<%= `/users/${currentUser._id}` %>">Signed in as <%= currentUser.fullName || currentUser.email %></a>
+      <% if (typeof isAdmin !== "undefined" && isAdmin) { %>
+        <a href="/subscribers">Subscribers</a>
+        <a href="/users">Users</a>
+      <% } %>
         <a href="/users/logout">Log out</a>
       <% } else { %>
         <a href="/users/login">Log in</a>
