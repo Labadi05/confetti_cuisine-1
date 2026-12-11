@@ -70,8 +70,8 @@ The project is being enhanced progressively with the following planned features:
 - [x] Integrate Mongoose.
 - [x]  Create database models.
 - [x]  Add subscriber management.
-- [ ] Implement CRUD functionality.
-- [ ] Add user authentication.
+- [x] Implement CRUD functionality.
+- [x] Add user authentication.
 - [ ] Add validation and security improvements.
 - [ ] Write and run application tests.
 - [ ] Prepare and deploy the application.
