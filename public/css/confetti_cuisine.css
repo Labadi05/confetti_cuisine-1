@@ -335,3 +335,31 @@ a {
   color: #7f1d1d;
   border-color: #f1a7a1;
 }
+
+.courses-dialog {
+  width: calc(100% - 2rem);
+  max-width: 36rem;
+  padding: 1.25rem;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+}
+
+.courses-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.dialog-body {
+  margin-bottom: 1rem;
+}
+
+.course-item {
+  margin-bottom: 1rem;
+}
+
+.course-title {
+  font-weight: 700;
+}
+
+.course-description {
+  margin: 0.25rem 0 0;
+}
