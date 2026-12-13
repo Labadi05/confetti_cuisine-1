@@ -363,3 +363,26 @@ a {
 .course-description {
   margin: 0.25rem 0 0;
 }
+
+.join-button,
+.joined-button {
+  margin-left: 0.5rem;
+  padding: 0.15rem 0.75rem;
+  border: 1px solid #2f5de0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.join-button {
+  background: #fff;
+  color: #2f5de0;
+}
+
+.joined-button {
+  background: #1f8a4c;
+  border-color: #1f8a4c;
+  color: #fff;
+  cursor: default;
+}
