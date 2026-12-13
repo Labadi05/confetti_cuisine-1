@@ -2,6 +2,7 @@
 const passport = require("passport");
 const User = require("../models/user");
 const { body, validationResult } = require("express-validator");
+const { signToken } = require("../middleware/apiAuth");
 const getUserParams = (body) => ({
   name: {
     first: body.first,
@@ -183,5 +184,23 @@ module.exports = {
 
     res.locals.redirect = "/users";
     next();
+  },
+
+    // Logs in without a browser session and answers with a token (JSON)
+  apiAuthenticate: (req, res, next) => {
+    passport.authenticate("local", { session: false }, (error, user) => {
+      if (error) return next(error);
+
+      if (!user) {
+        const failure = new Error("Could not authenticate user.");
+        failure.statusCode = 401;
+        return next(failure);
+      }
+
+      res.json({
+        status: 200,
+        data: { success: true, token: signToken(user) }
+      });
+    })(req, res, next);
   },
 };
