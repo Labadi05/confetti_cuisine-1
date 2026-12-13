@@ -1,6 +1,9 @@
 "use strict";
 
 const Course = require("../models/course");
+const mongoose = require("mongoose");
+const { StatusCodes } = require("http-status-codes");
+const User = require("../models/user");
 
 const describeError = error =>
   error.code === 11000
@@ -37,12 +40,8 @@ module.exports = {
     }
   },
 
-    indexView: (req, res) => {
-    if (req.query.format === "json") {
-      res.json(res.locals.courses);
-    } else {
-      res.render("courses/index");
-    }
+  indexView: (req, res) => {
+    res.render("courses/index");
   },
 
   new: (req, res) => {
@@ -129,4 +128,69 @@ module.exports = {
     if (redirectPath) res.redirect(redirectPath);
     else next();
   },
+
+    // ---- API actions (used by /api/courses routes) ----
+
+  respondJSON: (req, res) => {
+    res.json({
+      status: StatusCodes.OK,
+      data: {
+        courses: res.locals.courses,
+        success: res.locals.success
+      }
+    });
+  },
+
+  errorJSON: (error, req, res, next) => {
+    const status = error.statusCode || StatusCodes.INTERNAL_SERVER_ERROR;
+
+    res.status(status).json({
+      status,
+      message: error.message || "Unknown error."
+    });
+  },
+
+  // Marks which courses the logged-in user has already joined
+  filterUserCourses: (req, res, next) => {
+    const currentUser = req.user;
+
+    if (currentUser) {
+      res.locals.courses = res.locals.courses.map(course => {
+        const joined = currentUser.courses.some(userCourse => userCourse.equals(course._id));
+        return Object.assign(course.toObject(), { joined });
+      });
+    }
+
+    next();
+  },
+
+  // Adds a course to the logged-in user's courses (listing 27.6)
+  join: async (req, res, next) => {
+    try {
+      if (!req.isAuthenticated()) {
+        const error = new Error("User must log in.");
+        error.statusCode = StatusCodes.UNAUTHORIZED;
+        return next(error);
+      }
+
+      const course = mongoose.isObjectIdOrHexString(req.params.id)
+        ? await Course.findById(req.params.id)
+        : null;
+
+      if (!course) {
+        const error = new Error("Course not found.");
+        error.statusCode = StatusCodes.NOT_FOUND;
+        return next(error);
+      }
+
+      // $addToSet never adds the same course twice
+      await User.findByIdAndUpdate(req.user._id, { $addToSet: { courses: course._id } });
+
+      res.locals.success = true;
+      next();
+    } catch (error) {
+      next(error);
+    }
+  }
 };
+

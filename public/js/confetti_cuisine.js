@@ -5,16 +5,43 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!button || !dialog || !body) return;
 
+  // Builds one course entry, with a Join / Joined button
+  const buildCourse = course => {
+    const item = document.createElement("div");
+    item.className = "course-item";
+
+    const title = document.createElement("a");
+    title.href = `/courses/${course._id}`;
+    title.className = "course-title";
+    title.textContent = course.title;
+
+    const joinButton = document.createElement("button");
+    joinButton.type = "button";
+    joinButton.dataset.id = course._id;
+    joinButton.className = course.joined ? "joined-button" : "join-button";
+    joinButton.textContent = course.joined ? "Joined" : "Join";
+    joinButton.disabled = Boolean(course.joined);
+
+    const description = document.createElement("p");
+    description.className = "course-description";
+    description.textContent = course.description;
+
+    item.append(title, joinButton, description);
+    return item;
+  };
+
   button.addEventListener("click", async () => {
     body.textContent = "Loading…";
     dialog.showModal();
 
     try {
-      // The API route from 26.2
-      const response = await fetch("/courses?format=json");
+      const response = await fetch("/api/courses");
       if (!response.ok) throw new Error(`Request failed (${response.status})`);
 
-      const courses = await response.json();
+      const results = await response.json();
+      const courses = results.data && results.data.courses;
+      if (!courses) throw new Error("No course data in the response");
+
       body.textContent = "";
 
       if (!courses.length) {
@@ -22,25 +49,37 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      courses.forEach(course => {
-        const item = document.createElement("div");
-        item.className = "course-item";
-
-        const title = document.createElement("a");
-        title.href = `/courses/${course._id}`;
-        title.className = "course-title";
-        title.textContent = course.title;
-
-        const description = document.createElement("p");
-        description.className = "course-description";
-        description.textContent = course.description;
-
-        item.append(title, description);
-        body.append(item);
-      });
+      courses.forEach(course => body.append(buildCourse(course)));
     } catch (error) {
       console.log(error);
       body.textContent = "Sorry, we couldn't load the courses. Please try again.";
+    }
+  });
+
+  // One listener on the pop-up handles every Join button, including ones created later
+  body.addEventListener("click", async event => {
+    const joinButton = event.target.closest(".join-button");
+    if (!joinButton) return;
+
+    joinButton.disabled = true;
+
+    try {
+      const response = await fetch(`/api/courses/${joinButton.dataset.id}/join`, {
+        method: "POST"
+      });
+      const results = await response.json();
+
+      if (results.data && results.data.success) {
+        joinButton.textContent = "Joined";
+        joinButton.classList.replace("join-button", "joined-button");
+      } else {
+        joinButton.textContent = response.status === 401 ? "Log in to join" : "Try again";
+        joinButton.disabled = false;
+      }
+    } catch (error) {
+      console.log(error);
+      joinButton.textContent = "Try again";
+      joinButton.disabled = false;
     }
   });
 
