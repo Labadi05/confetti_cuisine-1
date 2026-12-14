@@ -8,11 +8,16 @@ const expressSession = require("express-session");
 const cookieParser = require("cookie-parser");
 const connectFlash = require("connect-flash");
 const passport = require("passport");
+const { Server } = require("socket.io");
 
 const User = require("./models/user");
 const router = require("./routes/index");
 
 const app = express();
+const server = app.listen(app.get("port"), () => {
+  console.log(`Server running at http://localhost:${app.get("port")}`);
+});
+const io = new Server(server);
 
 app.set("port", process.env.PORT || 3000);
 app.set("view engine", "ejs");
@@ -67,9 +72,28 @@ async function startServer() {
 
     console.log("Connected to MongoDB with Mongoose!");
 
-    app.listen(app.get("port"), () => {
+    const server = app.listen(app.get("port"), () => {
       console.log(`Server running at http://localhost:${app.get("port")}`);
     });
+
+    const io = new Server(server);
+    require("./controllers/chatController")(io);
+  } catch (error) {
+    console.error("Unable to start the application:", error);
+    process.exit(1);
+  }
+}async function startServer() {
+  try {
+    await mongoose.connect("mongodb://127.0.0.1:27017/confetti_cuisine");
+
+    console.log("Connected to MongoDB with Mongoose!");
+
+    const server = app.listen(app.get("port"), () => {
+      console.log(`Server running at http://localhost:${app.get("port")}`);
+    });
+
+    const io = new Server(server);
+    require("./controllers/chatController")(io);
   } catch (error) {
     console.error("Unable to start the application:", error);
     process.exit(1);
