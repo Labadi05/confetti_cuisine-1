@@ -14,10 +14,6 @@ const User = require("./models/user");
 const router = require("./routes/index");
 
 const app = express();
-const server = app.listen(app.get("port"), () => {
-  console.log(`Server running at http://localhost:${app.get("port")}`);
-});
-const io = new Server(server);
 
 app.set("port", process.env.PORT || 3000);
 app.set("view engine", "ejs");
@@ -36,15 +32,18 @@ app.use(methodOverride("_method", {
 // Unit 8 shows how to store secrets properly.
 const sessionSecret = process.env.SESSION_SECRET || "dev_only_secret_change_me";
 
-app.use(cookieParser(sessionSecret));
-app.use(expressSession({
+// One session middleware, shared by Express and socket.io (lesson 31)
+const sessionMiddleware = expressSession({
   secret: sessionSecret,
   cookie: {
     maxAge: 4000000
   },
   resave: false,
   saveUninitialized: false
-}));
+});
+
+app.use(cookieParser(sessionSecret));
+app.use(sessionMiddleware);
 app.use(connectFlash());
 
 // Authentication with Passport (lesson 24)
@@ -77,22 +76,12 @@ async function startServer() {
     });
 
     const io = new Server(server);
-    require("./controllers/chatController")(io);
-  } catch (error) {
-    console.error("Unable to start the application:", error);
-    process.exit(1);
-  }
-}async function startServer() {
-  try {
-    await mongoose.connect("mongodb://127.0.0.1:27017/confetti_cuisine");
 
-    console.log("Connected to MongoDB with Mongoose!");
+    // Share the login session with socket.io (lesson 31)
+    io.engine.use(sessionMiddleware);
+    io.engine.use(passport.initialize());
+    io.engine.use(passport.session());
 
-    const server = app.listen(app.get("port"), () => {
-      console.log(`Server running at http://localhost:${app.get("port")}`);
-    });
-
-    const io = new Server(server);
     require("./controllers/chatController")(io);
   } catch (error) {
     console.error("Unable to start the application:", error);
