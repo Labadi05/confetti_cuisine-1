@@ -26,7 +26,11 @@ document.addEventListener("DOMContentLoaded", () => {
     description.className = "course-description";
     description.textContent = course.description;
 
-    item.append(title, joinButton, description);
+    const cost = document.createElement("span");
+    cost.className = "course-cost";
+    cost.textContent = `$${course.cost}`;
+
+    item.append(cost, title, joinButton, description);
     return item;
   };
 
@@ -86,5 +90,28 @@ document.addEventListener("DOMContentLoaded", () => {
   // Clicking the dark area outside the box closes it too
   dialog.addEventListener("click", event => {
     if (event.target === dialog) dialog.close();
+  });
+});
+
+// Chat (lesson 30)
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("chatForm");
+  const input = document.getElementById("chat-input");
+  const chat = document.getElementById("chat");
+
+  if (!form || !input || !chat || typeof io === "undefined") return;
+
+  const socket = io();
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    socket.emit("message");
+    input.value = "";
+  });
+
+  socket.on("message", message => {
+    const item = document.createElement("li");
+    item.textContent = message.content;   // textContent, so typed HTML is never run
+    chat.prepend(item);
   });
 });

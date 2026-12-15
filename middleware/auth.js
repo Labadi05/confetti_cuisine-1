@@ -23,5 +23,11 @@ module.exports = {
     if (!req.isAuthenticated()) return sendToLogin(req, res);
     if (req.user.isAdmin || req.user._id.equals(req.params.id)) return next();
     sendHome(req, res);
-  }
+  },
+
+    // Any logged-in user may continue
+  requireLogin: (req, res, next) => {
+    if (!req.isAuthenticated()) return sendToLogin(req, res);
+    next();
+  },
 };
