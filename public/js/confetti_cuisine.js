@@ -93,7 +93,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 
-// Chat (lesson 30)
+// Chat (lessons 30 and 31)
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("chatForm");
   const input = document.getElementById("chat-input");
@@ -101,17 +101,43 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!form || !input || !chat || typeof io === "undefined") return;
 
+  const currentUserId = form.dataset.userId;
   const socket = io();
+
+  const displayMessage = message => {
+    const item = document.createElement("li");
+
+    const name = document.createElement("strong");
+    name.className = "message";
+    if (message.user === currentUserId) name.classList.add("current-user");
+    name.textContent = message.userName;
+
+    const time = document.createElement("span");
+    time.className = "chat-time";
+    time.textContent = new Date(message.createdAt).toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+
+    const text = document.createTextNode(`: ${message.content} `);
+
+    item.append(name, text, time);
+    chat.prepend(item);
+  };
 
   form.addEventListener("submit", event => {
     event.preventDefault();
-    socket.emit("message");
+
+    const text = input.value.trim();
+    if (!text) return;
+
+    socket.emit("message", { content: text });
     input.value = "";
   });
 
-  socket.on("message", message => {
-    const item = document.createElement("li");
-    item.textContent = message.content;   // textContent, so typed HTML is never run
-    chat.prepend(item);
+  socket.on("message", displayMessage);
+
+  socket.on("load all messages", messages => {
+    messages.forEach(displayMessage);
   });
 });
