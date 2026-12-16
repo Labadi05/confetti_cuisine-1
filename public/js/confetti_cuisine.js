@@ -93,16 +93,37 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 
-// Chat (lessons 30 and 31)
+
+
+// Chat (lessons 30 to 32)
 document.addEventListener("DOMContentLoaded", () => {
+  const icon = document.querySelector(".chat-icon");
+
+  // Logged out, or socket.io not loaded: no socket at all
+  if (!icon || typeof io === "undefined") return;
+
   const form = document.getElementById("chatForm");
   const input = document.getElementById("chat-input");
   const chat = document.getElementById("chat");
+  const onChatPage = Boolean(form && input && chat);
 
-  if (!form || !input || !chat || typeof io === "undefined") return;
+  const socket = io();
+
+  // 32.2: flash the nav link twice
+  const flashIcon = () => {
+    icon.classList.remove("flash");
+    void icon.offsetWidth;            // restart the animation
+    icon.classList.add("flash");
+  };
+
+  socket.on("message", message => {
+    flashIcon();
+    if (onChatPage) displayMessage(message);
+  });
+
+  if (!onChatPage) return;
 
   const currentUserId = form.dataset.userId;
-  const socket = io();
 
   const displayMessage = message => {
     const item = document.createElement("li");
@@ -125,6 +146,19 @@ document.addEventListener("DOMContentLoaded", () => {
     chat.prepend(item);
   };
 
+  // 32.1: notices are shown, not saved
+  const displayNotice = text => {
+    const item = document.createElement("li");
+    item.className = "chat-notice";
+    item.textContent = text;
+    chat.prepend(item);
+  };
+
+  // Tell the server this socket is on the chat page (also after a reconnect)
+  socket.on("connect", () => {
+    socket.emit("enter chat");
+  });
+
   form.addEventListener("submit", event => {
     event.preventDefault();
 
@@ -135,9 +169,16 @@ document.addEventListener("DOMContentLoaded", () => {
     input.value = "";
   });
 
-  socket.on("message", displayMessage);
-
   socket.on("load all messages", messages => {
+    chat.replaceChildren();           // no duplicates after a reconnect
     messages.forEach(displayMessage);
+  });
+
+  socket.on("user disconnected", data => {
+    displayNotice(`${data.userName} left the chat`);
+  });
+
+  socket.on("user joined", data => {
+    displayNotice(`${data.userName} has joined the chat`);
   });
 });

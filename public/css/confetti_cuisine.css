@@ -426,3 +426,17 @@ a {
   font-size: 0.8rem;
   color: #888;
 }
+
+.chat-icon.flash {
+  animation: chat-flash 0.4s ease-in-out 2;
+}
+
+@keyframes chat-flash {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.1; }
+}
+
+.chat-notice {
+  font-style: italic;
+  color: #888;
+}

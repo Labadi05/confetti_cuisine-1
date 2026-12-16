@@ -22,10 +22,36 @@ module.exports = io => {
       return;
     }
 
+    const userName = user.fullName || user.email;
+
     console.log("new connection");
 
+    // 32.1: tell everyone else, but only if this user was on the chat page
     client.on("disconnect", () => {
       console.log("user disconnected");
+
+      if (client.data.inChat) {
+        client.broadcast.emit("user disconnected", { userName });
+      }
+    });
+
+    // The chat page announces itself, so other pages stay quiet
+    client.on("enter chat", async () => {
+      client.data.inChat = true;
+
+      // Try this (32): tell everyone else that this user joined
+      client.broadcast.emit("user joined", { userName });
+
+      // 31.3: send the ten most recent messages to this socket only
+      try {
+        const messages = await Message.find({})
+          .sort({ createdAt: -1 })
+          .limit(10);
+
+        client.emit("load all messages", messages.reverse().map(toClient));
+      } catch (error) {
+        console.log(`error: ${error.message}`);
+      }
     });
 
     // 31.3: save the message, then send it to everyone
@@ -40,7 +66,7 @@ module.exports = io => {
       try {
         const message = await Message.create({
           content,
-          userName: user.fullName || user.email,
+          userName,
           user: user._id
         });
 
@@ -49,18 +75,5 @@ module.exports = io => {
         console.log(`error: ${error.message}`);
       }
     });
-
-    // 31.3: send the ten most recent messages to this new connection only
-    (async () => {
-      try {
-        const messages = await Message.find({})
-          .sort({ createdAt: -1 })
-          .limit(10);
-
-        client.emit("load all messages", messages.reverse().map(toClient));
-      } catch (error) {
-        console.log(`error: ${error.message}`);
-      }
-    })();
   });
 };
