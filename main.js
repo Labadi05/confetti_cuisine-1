@@ -9,6 +9,7 @@ const cookieParser = require("cookie-parser");
 const connectFlash = require("connect-flash");
 const passport = require("passport");
 const { Server } = require("socket.io");
+const morgan = require("morgan");
 
 const User = require("./models/user");
 const router = require("./routes/index");
@@ -19,6 +20,8 @@ app.set("port", process.env.PORT || 3000);
 app.set("view engine", "ejs");
 
 app.use(layouts);
+// Logs every request. "combined" gives more detail when deployed (listing 35.5)
+app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 app.use(express.static("public"));
@@ -67,7 +70,9 @@ app.use("/", router);
 
 async function startServer() {
   try {
-    await mongoose.connect("mongodb://127.0.0.1:27017/confetti_cuisine");
+        await mongoose.connect(
+      process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/confetti_cuisine"
+    );
 
     console.log("Connected to MongoDB with Mongoose!");
 

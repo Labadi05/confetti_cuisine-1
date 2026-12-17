@@ -119,12 +119,13 @@ module.exports = {
     },
   ],
 
-  show: async (req, res, next) => {
+    show: async (req, res, next) => {
     try {
       const user = await User.findById(req.params.id).populate("courses");
       if (!user) return next(); // no such user: falls through to the 404 page
       res.locals.user = user;
       next();
+
     } catch (error) {
       console.log(`Error fetching user by ID: ${error.message}`);
       next(error);
