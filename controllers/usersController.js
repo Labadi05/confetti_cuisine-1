@@ -39,28 +39,30 @@ module.exports = {
     res.render("users/new");
   },
 
-  create: async (req, res, next) => {
+   create: async (req, res, next) => {
     if (req.skip) return next();
 
     try {
       const { password, ...fields } = getUserParams(req.body);
       const user = await User.register(new User(fields), password);
+      const isAdminCreating = req.isAuthenticated() && req.user.isAdmin;
 
       req.flash(
         "success",
-        `${user.fullName || user.email}'s account created successfully!`,
+        `${user.fullName || user.email}'s account created successfully!${
+          isAdminCreating ? "" : " You can log in now."
+        }`,
       );
-      res.locals.redirect = "/users";
+      res.locals.redirect = isAdminCreating ? "/users" : "/users/login";
       res.locals.user = user;
       next();
     } catch (error) {
       console.log(`Error saving user: ${error.message}`);
       req.flash(
-        "success",
-        `${user.fullName || user.email}'s account created successfully! You can log in now.`,
+        "error",
+        `Failed to create the user account because ${describeError(error)}.`,
       );
-      res.locals.redirect =
-        req.isAuthenticated() && req.user.isAdmin ? "/users" : "/users/login";
+      res.locals.redirect = "/users/new";
       next();
     }
   },
@@ -125,7 +127,6 @@ module.exports = {
       if (!user) return next(); // no such user: falls through to the 404 page
       res.locals.user = user;
       next();
-
     } catch (error) {
       console.log(`Error fetching user by ID: ${error.message}`);
       next(error);

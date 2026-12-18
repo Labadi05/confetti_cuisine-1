@@ -32,7 +32,7 @@ module.exports = {
 
       req.user = user;   // from here on, req.isAuthenticated() is true
       next();
-    } catch (error) {
+    } catch  {
       next(unauthorized("Cannot verify API token."));
     }
   }
