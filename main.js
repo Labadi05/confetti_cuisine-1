@@ -11,17 +11,21 @@ const passport = require("passport");
 const { Server } = require("socket.io");
 const morgan = require("morgan");
 
+
 const User = require("./models/user");
 const router = require("./routes/index");
+const { port, databaseUri, isTest } = require("./config");
 
 const app = express();
 
-app.set("port", process.env.PORT || 3000);
+app.set("port", port);
 app.set("view engine", "ejs");
 
 app.use(layouts);
 // Logs every request. "combined" gives more detail when deployed (listing 35.5)
-app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
+if (!isTest) {
+  app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
+}
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 app.use(express.static("public"));
@@ -71,7 +75,7 @@ app.use("/", router);
 async function startServer() {
   try {
         await mongoose.connect(
-      process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/confetti_cuisine"
+      databaseUri
     );
 
     console.log("Connected to MongoDB with Mongoose!");
@@ -94,4 +98,9 @@ async function startServer() {
   }
 }
 
-startServer();
+// Only start the server when run with `node main.js`, not when a test imports it
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = app;
