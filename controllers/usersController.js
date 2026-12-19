@@ -19,6 +19,8 @@ const describeError = (error) =>
     : error.message;
 
 module.exports = {
+  getUserParams,
+
   // Runs the query and stores the results for the next middleware
   index: async (req, res, next) => {
     try {

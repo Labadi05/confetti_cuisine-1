@@ -30,5 +30,12 @@ module.exports = [
       sourceType: "script",
       globals: { ...globals.browser, io: "readonly" }
     }
+  },
+  {
+    // Tests (mocha adds describe, it, beforeEach...)
+    files: ["test/**/*.js"],
+    languageOptions: {
+      globals: globals.mocha
+    }
   }
 ];
