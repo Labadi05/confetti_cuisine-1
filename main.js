@@ -10,16 +10,19 @@ const connectFlash = require("connect-flash");
 const passport = require("passport");
 const { Server } = require("socket.io");
 const morgan = require("morgan");
+const connectMongo = require("connect-mongo");
+const MongoStore = connectMongo.default || connectMongo;
 
 
 const User = require("./models/user");
 const router = require("./routes/index");
-const { port, databaseUri, isTest } = require("./config");
-
+const { port, databaseUri, isTest, isProduction, sessionSecret } = require("./config");
 const app = express();
 
 app.set("port", port);
 app.set("view engine", "ejs");
+// Render sits behind a proxy that handles HTTPS
+if (isProduction) app.set("trust proxy", 1);
 
 app.use(layouts);
 // Logs every request. "combined" gives more detail when deployed (listing 35.5)
@@ -35,15 +38,18 @@ app.use(methodOverride("_method", {
   methods: ["POST", "GET"]
 }));
 
-// Sessions and flash messages (lesson 22)
-// Unit 8 shows how to store secrets properly.
-const sessionSecret = process.env.SESSION_SECRET || "dev_only_secret_change_me";
+
 
 // One session middleware, shared by Express and socket.io (lesson 31)
 const sessionMiddleware = expressSession({
   secret: sessionSecret,
+  // In production, sessions live in MongoDB so they survive restarts
+  store: isProduction ? MongoStore.create({ mongoUrl: databaseUri }) : undefined,
   cookie: {
-    maxAge: 4000000
+    maxAge: 4000000,
+    httpOnly: true,
+    sameSite: "lax",
+    secure: isProduction
   },
   resave: false,
   saveUninitialized: false
