@@ -3,9 +3,10 @@
 const jwt = require("jsonwebtoken");
 const { StatusCodes } = require("http-status-codes");
 const User = require("../models/user");
+const { jwtSecret } = require("../config");
 
 // Local development fallback only. Unit 8 shows how to store real secrets.
-const secret = process.env.JWT_SECRET || "dev_only_jwt_secret_change_me";
+const secret = jwtSecret;
 
 const unauthorized = message => {
   const error = new Error(message);
