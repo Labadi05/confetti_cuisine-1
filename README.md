@@ -98,8 +98,8 @@ The project is being enhanced progressively:
 - [x] Add validation and security improvements.
 - [x] Build a JSON API with token login and a join-class pop-up.
 - [x] Add real-time chat with saved messages and a nav notification.
-- [ ] Write and run application tests.
-- [ ] Prepare and deploy the application.
+- [x] Write and run application tests.
+- [x] Prepare and deploy the application.
 
 ## 📚 Learning Journey
 
