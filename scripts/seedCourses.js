@@ -3,6 +3,12 @@
 const mongoose = require("mongoose");
 const Course = require("../models/course");
 
+// Some networks give Node bad DNS answers for mongodb+srv:// addresses.
+// If seeding fails with "querySrv EBADRESP", set DNS_SERVERS in .env.
+if (process.env.DNS_SERVERS) {
+  require("node:dns").setServers(process.env.DNS_SERVERS.split(","));
+}
+
 const uri =
   process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/confetti_cuisine";
 

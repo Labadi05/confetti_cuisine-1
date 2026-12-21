@@ -3,6 +3,12 @@
 const mongoose = require("mongoose");
 const User = require("../models/user");
 
+// Some networks give Node bad DNS answers for mongodb+srv:// addresses.
+// If seeding fails with "querySrv EBADRESP", set DNS_SERVERS in .env.
+if (process.env.DNS_SERVERS) {
+  require("node:dns").setServers(process.env.DNS_SERVERS.split(","));
+}
+
 async function run() {
   const email = (process.argv[2] || "").toLowerCase();
 
